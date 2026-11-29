@@ -1,5 +1,15 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Environment Setup
+
+1. Copy [`.env.example`](./.env.example) to `.env.local`.
+2. Set these server-side values:
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL`
+   - `YOUTUBE_API_KEY`
+
+Do not commit real credentials.
+
 ## Getting Started
 
 First, run the development server:
