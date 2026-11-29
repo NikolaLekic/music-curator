@@ -33,21 +33,17 @@ type BrowserWindowWithSpeech = Window & {
 
 type ThemeMode = "light" | "dark";
 
-const THEME_STORAGE_KEY = "music-curator-theme";
-
-function getInitialThemeMode(): ThemeMode {
+function getDocumentThemeMode(): ThemeMode {
   if (typeof window === "undefined") {
-    return "dark";
+    return "light";
   }
 
-  const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-  if (savedTheme === "dark" || savedTheme === "light") {
-    return savedTheme;
+  const htmlTheme = document.documentElement.getAttribute("data-theme");
+  if (htmlTheme === "dark" || htmlTheme === "light") {
+    return htmlTheme;
   }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "light";
 }
 
 export default function Home() {
@@ -61,7 +57,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
-  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialThemeMode);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getDocumentThemeMode);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
 
   useEffect(() => {
@@ -81,11 +77,27 @@ export default function Home() {
     document.documentElement.setAttribute("data-theme", themeMode);
   }, [themeMode]);
 
-  function toggleTheme() {
+  async function toggleTheme() {
     const nextTheme: ThemeMode = themeMode === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", nextTheme);
-    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    setThemeMode(nextTheme);
+    try {
+      const response = await fetch("/api/theme", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ theme: nextTheme }),
+      });
+
+      if (!response.ok) {
+        setError("Failed to save theme preference. Please try again.");
+        return;
+      }
+
+      document.documentElement.setAttribute("data-theme", nextTheme);
+      setThemeMode(nextTheme);
+    } catch {
+      setError("Failed to save theme preference. Please try again.");
+    }
   }
 
   function pickInitialTrackId(
@@ -225,9 +237,9 @@ export default function Home() {
             type="button"
             variant="ghost"
             onClick={toggleTheme}
-            aria-label="Toggle color theme"
+            aria-label={`Switch theme`}
           >
-            Theme: {themeMode === "dark" ? "Dark" : "Light"}
+            Toggle theme
           </Button>
         </div>
         <p className="mt-2 text-sm text-[var(--text-secondary)] md:text-base">
