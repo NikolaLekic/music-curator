@@ -37,7 +37,7 @@ const THEME_STORAGE_KEY = "music-curator-theme";
 
 function getInitialThemeMode(): ThemeMode {
   if (typeof window === "undefined") {
-    return "light";
+    return "dark";
   }
 
   const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
