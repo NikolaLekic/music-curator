@@ -178,9 +178,7 @@ export default function Home() {
         return;
       }
 
-      setPrompt((currentPrompt) =>
-        currentPrompt ? `${currentPrompt} ${transcript}` : transcript,
-      );
+      setPrompt(transcript);
     };
     recognition.onerror = () => {
       setError("Voice input failed. Please try again.");
@@ -262,7 +260,7 @@ export default function Home() {
           />
           <div className="mt-3 flex flex-wrap gap-2">
             <Button type="submit" variant="primary" disabled={loading}>
-              {loading ? "Thinking..." : "Ask AI"}
+              {loading ? "Thinking..." : "Generate"}
             </Button>
             <Button
               type="button"
